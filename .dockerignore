@@ -1,0 +1,8 @@
+/.git
+/.env
+/node_modules
+/package-lock.json
+/server
+/models
+/client/js
+/perso

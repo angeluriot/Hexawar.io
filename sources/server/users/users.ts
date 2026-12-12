@@ -33,10 +33,10 @@ export function get_data(user: UserInterface): Data
 
 export function get_user(username: string, then_function?: ((user: UserInterface) => any), catch_function?: ((error: any) => any))
 {
-	User.findOne({ username: username }).then((user: UserInterface) =>
+	User.findOne({ username: username }).then((user) =>
 	{
 		if (then_function != undefined)
-			then_function(user);
+			then_function(user as UserInterface); // null when not found
 	}).catch((error: any) =>
 	{
 		if (catch_function != undefined)
@@ -64,10 +64,10 @@ export function add_user(username: string, hashed_password: string, then_functio
 
 export function remove_user(username: string, then_function?: ((user: UserInterface) => any), catch_function?: ((error: any) => any))
 {
-	User.findOneAndRemove({ username: username }).then((user: UserInterface) =>
+	User.findOneAndRemove({ username: username }).then((user) =>
 	{
 		if (then_function != undefined)
-			then_function(user);
+			then_function(user as UserInterface); // null when not found
 	}).catch((error: any) =>
 	{
 		if (catch_function != undefined)

@@ -2,6 +2,10 @@ import { Socket } from "socket.io";
 import { RateLimiterMemory } from 'rate-limiter-flexible';
 import { promises, writeFile } from 'fs';
 import { ClientSocket } from "../properties.js";
+import { socket_ip } from '../utils/ip.js';
+
+const blacklist_path = process.env.BLACKLIST_PATH || './blacklist.txt';
+let started = false;
 
 let blacklist: string[] = [];
 let new_blacklist: string[] = [];
@@ -9,11 +13,13 @@ let new_blacklist: string[] = [];
 // Load ip's of banned players
 async function read_users()
 {
-	await promises.readFile('./blacklist.txt', 'utf8').then(data => {
+	await promises.readFile(blacklist_path, 'utf8').then(data => {
 		blacklist.length = 0;
 		data.split(/\r?\n/).forEach((line) => {
 			blacklist.push(line);
 		});
+	}).catch(() => {
+		// No blacklist file yet: nobody is banned
 	});
 }
 
@@ -42,16 +48,16 @@ async function update_blacklist()
 		if (element.length > 2)
 			data += element + '\n';
 
-	writeFile('./blacklist.txt', data, () => {});
+	writeFile(blacklist_path, data, () => {});
 }
 
 // check player's actions
 async function check_socket(socket: Socket, limiter: RateLimiterMemory, reason: string)
 {
 	try {
-		await limiter.consume(socket.handshake.address);
+		await limiter.consume(socket_ip(socket));
 	} catch(rejRes) {
-		let ban = (socket.conn.remoteAddress != null) ? socket.conn.remoteAddress : '';
+		let ban = socket_ip(socket);
 		console.log('[' + new Date().toTimeString().split(' ')[0] + '] ' + ban + ' Banned : ' + reason);
 		add(ban)
 		socket.disconnect();
@@ -61,8 +67,18 @@ async function check_socket(socket: Socket, limiter: RateLimiterMemory, reason: 
 // blacklist events
 export function events(socket: Socket)
 {
-	// load the blacklist
-	read_users();
+	// load the blacklist and save it every 15 s, once for the whole server
+	// (this used to start a new timer on every connection, which piled up forever)
+	if (!started)
+	{
+		started = true;
+		read_users();
+
+		setInterval(async () =>
+		{
+			await update_blacklist();
+		}, 15000);
+	}
 
 	// limiter of gathering moves
 	const moves_limiter = new RateLimiterMemory(
@@ -85,10 +101,4 @@ export function events(socket: Socket)
 	socket.on(ClientSocket.LOGIN, async (_) => {
 		check_socket(socket, login_limiter, 'too many logins');
 	});
-
-	// save new blacklist
-	setInterval(async () =>
-	{
-		await update_blacklist();
-	}, 15000);
 }
