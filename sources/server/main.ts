@@ -89,6 +89,8 @@ if (process.env.MONGODB_URL)
 		{
 			console.log('MongoDB connection error:');
 			console.log(error);
+			// Exit so Docker restarts the server instead of leaving it up without listening
+			process.exit(1);
 		});
 	}
 
@@ -105,6 +107,8 @@ if (process.env.MONGODB_URL)
 		{
 			console.log('MongoDB connection error:');
 			console.log(error);
+			// Exit so Docker restarts the server instead of leaving it up without listening
+			process.exit(1);
 		});
 	}
 }
