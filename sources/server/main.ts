@@ -12,6 +12,7 @@ import { Player } from './players/player.js';
 import * as Payment from './users/payment.js';
 import { config } from 'dotenv';
 import { Bot } from './bots/bot.js';
+import { request_ip, socket_ip } from './utils/ip.js';
 
 config();
 const app = express();
@@ -20,10 +21,16 @@ Global.io = new Server(server);
 
 // Deal with suspicious and banned players
 app.get('/', (req, _, next) => {
-	const ip_address: string = (req.socket.remoteAddress != null) ? req.socket.remoteAddress : '';
+	const ip_address: string = request_ip(req);
 
 	if (Blacklist.is_allowed(ip_address))
 		next();
+});
+
+// Used by Docker and the monitoring: is the server up, is MongoDB connected, which version runs
+app.get('/health', (_, res) => {
+	const mongo_ok = mongoose.connection.readyState === 1;
+	res.status(mongo_ok ? 200 : 503).json({ status: mongo_ok ? 'ok' : 'mongo_down', version: process.env.GIT_SHA || 'dev' });
 });
 
 // Set static folder
@@ -45,7 +52,7 @@ function init()
 
 	Global.io.on('connection', (socket: Socket) =>
 	{
-		console.log('[' + new Date().toTimeString().split(' ')[0] + '] User connected (' + socket.conn.remoteAddress + ')' );
+		console.log('[' + new Date().toTimeString().split(' ')[0] + '] User connected (' + socket_ip(socket) + ')' );
 		let player = new Player(socket);
 		player.last_message = Date.now();
 		Connection.connection_events(player);

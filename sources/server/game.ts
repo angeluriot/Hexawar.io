@@ -4,6 +4,7 @@ import { Global, ClientSocket, ServerSocket } from './properties.js';
 import { Change, ClientChange, to_client } from './grid/cell.js';
 import * as Utils from './utils/utils.js';
 import { Bot } from './bots/bot.js';
+import { socket_ip } from './utils/ip.js';
 
 export type Move = {
 	from: { i: number, j: number },
@@ -190,7 +191,7 @@ export function leave_game(player: Player)
 	{	
 		player.leave();
 		Grid.remove_player_from_grid(player);
-		console.log('[' + new Date().toTimeString().split(' ')[0] + '] User disconnected (' + player.socket.conn.remoteAddress + ')');
+		console.log('[' + new Date().toTimeString().split(' ')[0] + '] User disconnected (' + socket_ip(player.socket) + ')');
 	});
 }
 

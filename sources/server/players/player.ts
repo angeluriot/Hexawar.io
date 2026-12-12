@@ -3,6 +3,7 @@ import * as Utils from '../utils/utils.js';
 import { UserInterface } from '../../models/user.js';
 import { ServerSocket } from '../properties.js';
 import { Bot } from '../bots/bot.js';
+import { socket_ip } from '../utils/ip.js';
 
 export class Player
 {
@@ -47,7 +48,7 @@ export class Player
 						return false;
 				}
 			}
-			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Spawned player (' + this.socket.conn.remoteAddress + ') : ' + this.nickname);
+			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Spawned player (' + socket_ip(this.socket) + ') : ' + this.nickname);
 			Player.list.push(this);
 
 			if (Bot.nb_bots > Bot.max_nb_bots - Player.list.length)
@@ -64,7 +65,7 @@ export class Player
 	{
 		if (this.is_playing())
 		{
-			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Removed player (' + this.socket.conn.remoteAddress + ') : ' + this.nickname);
+			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Removed player (' + socket_ip(this.socket) + ') : ' + this.nickname);
 			const index = Player.list.indexOf(this);
 			Player.list.splice(index, 1);
 
@@ -109,7 +110,7 @@ export class Player
 		{	
 			this.leave();
 			this.socket.emit(ServerSocket.DEATH, this.conquered_lands, this.max_size);
-			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Removed player (' + this.socket.conn.remoteAddress + ') : ' + this.nickname);
+			console.log('[' + new Date().toTimeString().split(' ')[0] + '] Removed player (' + socket_ip(this.socket) + ') : ' + this.nickname);
 		}
 	}
 

@@ -2,6 +2,7 @@ import { Player } from '../players/player.js';
 import { ClientSocket, Global, ServerSocket } from '../properties.js';
 import { config } from 'dotenv';
 import Stripe from 'stripe';
+import { socket_ip } from '../utils/ip.js';
 
 config();
 
@@ -28,7 +29,7 @@ async function check_payment(player: Player, session_id: string, skin_id: number
 
 			if (session.payment_status == 'paid' && player.user != null)
 			{
-				console.log('[' + new Date().toTimeString().split(' ')[0] + '] --- Buyed skin ! (' + player.socket.conn.remoteAddress + ') : ' + skin_id);
+				console.log('[' + new Date().toTimeString().split(' ')[0] + '] --- Buyed skin ! (' + socket_ip(player.socket) + ') : ' + skin_id);
 				player.user.skins.push(skin_id);
 				player.user.save();
 				break;
