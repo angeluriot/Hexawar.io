@@ -42,11 +42,13 @@ export function display_results()
 		return n < 10 ? '0' + n : n;
 	}
 
-	function time_format(d: Date)
+	// Formats a duration in milliseconds as hh:mm:ss (independent of the player's time zone)
+	function time_format(duration: number)
 	{
-		let hours = format_two_digits(d.getHours() - 1);
-		let minutes = format_two_digits(d.getMinutes());
-		let seconds = format_two_digits(d.getSeconds());
+		const total_seconds = Math.max(0, Math.floor(duration / 1000));
+		let hours = format_two_digits(Math.floor(total_seconds / 3600));
+		let minutes = format_two_digits(Math.floor(total_seconds / 60) % 60);
+		let seconds = format_two_digits(total_seconds % 60);
 		return hours + ":" + minutes + ":" + seconds;
 	}
 
@@ -66,7 +68,7 @@ export function display_results()
 	stats_1.innerText = Utils.add_spaces(Player.conquered_lands);
 	stats_2.innerText = Utils.add_spaces(Player.highest_score);
 	stats_3.innerText = Utils.add_spaces(Player.highest_rank);
-	stats_4.innerText = time_format(new Date(Date.now() - Player.start_time));
+	stats_4.innerText = time_format(Date.now() - Player.start_time);
 
 	draw_score();
 
